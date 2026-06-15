@@ -86,10 +86,6 @@ function Get-HtmlOpeningTagTokens {
     }
 
     $position = $tagStart + 1
-    while ($position -lt $length -and [char]::IsWhiteSpace($Html[$position])) {
-      $position++
-    }
-
     if ($position -ge $length -or $Html[$position] -eq "/" -or $Html[$position] -eq "!" -or $Html[$position] -eq "?") {
       $tagEnd = Get-HtmlTagEnd -Html $Html -TagStart $tagStart
       if ($tagEnd -lt 0) {
@@ -101,6 +97,11 @@ function Get-HtmlOpeningTagTokens {
     }
 
     $nameStart = $position
+    if (-not (Test-HtmlNameCharacter -Character $Html[$position])) {
+      $index = $tagStart + 1
+      continue
+    }
+
     while ($position -lt $length -and (Test-HtmlNameCharacter -Character $Html[$position])) {
       $position++
     }
@@ -247,8 +248,8 @@ function Get-HtmlAttributes {
   }
 
   $index++
-  while ($index -lt $length -and [char]::IsWhiteSpace($Tag[$index])) {
-    $index++
+  if ($index -ge $length -or -not (Test-HtmlNameCharacter -Character $Tag[$index])) {
+    return $attributes
   }
 
   while ($index -lt $length -and (Test-HtmlNameCharacter -Character $Tag[$index])) {
