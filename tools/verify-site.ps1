@@ -199,6 +199,10 @@ function Remove-HtmlScriptAndStyleBodies {
   $builder = New-Object System.Text.StringBuilder
   $copyStart = 0
   $options = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+  $closingRegexes = @{
+    "script" = [regex]::new("</\s*script\s*>", $options)
+    "style" = [regex]::new("</\s*style\s*>", $options)
+  }
 
   foreach ($token in (Get-HtmlOpeningTagTokens -Html $Html)) {
     if ($token.Start -lt $copyStart) {
@@ -210,9 +214,13 @@ function Remove-HtmlScriptAndStyleBodies {
       continue
     }
 
-    $closingPattern = "</\s*$([Regex]::Escape($token.Name))\s*>"
-    $closingMatch = [Regex]::Match($Html, $closingPattern, $options, $token.End + 1)
+    $closingRegex = $closingRegexes[$token.Name.ToLowerInvariant()]
+    $closingMatch = $closingRegex.Match($Html, $token.End + 1)
     if (-not $closingMatch.Success) {
+      continue
+    }
+
+    if ($closingMatch.Index -lt $token.End + 1) {
       continue
     }
 
