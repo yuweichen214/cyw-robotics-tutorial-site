@@ -342,10 +342,14 @@ svg {
 }
 
 .filters {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 22px;
+}
+
+.js .filters {
+  display: flex;
 }
 
 .filter-button {
@@ -364,6 +368,7 @@ svg {
 }
 
 .project-toggle {
+  display: none;
   margin-top: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -371,6 +376,10 @@ svg {
   color: var(--text);
   cursor: pointer;
   padding: 8px 12px;
+}
+
+.js .project-toggle {
+  display: inline-block;
 }
 
 .project-details {
@@ -415,7 +424,7 @@ svg {
     align-items: flex-start;
   }
 
-  .nav-toggle {
+  .js .nav-toggle {
     display: inline-flex;
   }
 
