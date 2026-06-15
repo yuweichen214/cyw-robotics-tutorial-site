@@ -114,6 +114,16 @@ svg {
   color: var(--text);
 }
 
+.nav-links a:focus-visible,
+.button:focus-visible,
+.nav-toggle:focus-visible,
+.filter-button:focus-visible,
+.project-toggle:focus-visible,
+.back-to-top:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
 .section {
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
