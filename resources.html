@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>资源页 | RoboForge Lab</title>
+    <meta name="description" content="机器人硬件开发零基础资源页，包含术语表、入门工具、硬件类型、仿真工具和下一步学习路线。">
+    <link rel="stylesheet" href="assets/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav" aria-label="主导航">
+        <a class="brand" href="index.html" aria-label="RoboForge Lab 首页">
+          <span class="brand-mark">RF</span>
+          <span>RoboForge Lab</span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="打开导航菜单">菜单</button>
+        <div class="nav-links" data-nav-links>
+          <a data-nav href="index.html">首页</a>
+          <a data-nav href="learning-path.html">学习路径</a>
+          <a data-nav href="courses.html">课程</a>
+          <a data-nav href="projects.html">项目</a>
+          <a data-nav href="resources.html">资源</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-hero">
+        <div class="section">
+          <span class="eyebrow">Reference Dock</span>
+          <h1>资源页</h1>
+          <p class="lead">把学习中经常遇到的术语、工具和下一步路线集中放在这里，方便反复查阅。</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Glossary</span>
+            <h2>术语表</h2>
+          </div>
+        </div>
+        <div class="grid">
+          <article class="resource-item"><h3>传感器</h3><p>把环境信息转换成程序可以读取的数据，例如距离、光线、温度。</p></article>
+          <article class="resource-item"><h3>执行器</h3><p>根据控制信号产生动作的部件，例如电机、舵机、蜂鸣器。</p></article>
+          <article class="resource-item"><h3>控制循环</h3><p>持续读取环境、判断状态并执行动作的机器人基本运行方式。</p></article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Reference Pack</span>
+            <h2>学习资源</h2>
+          </div>
+        </div>
+        <div class="grid two">
+          <article class="resource-item">
+            <h3>入门工具建议</h3>
+            <p>先准备文本编辑器、流程图工具和仿真环境。真正购买硬件前，先用模拟数据练习控制逻辑。</p>
+            <div class="tag-list"><span class="tag">编辑器</span><span class="tag">流程图</span><span class="tag">仿真</span></div>
+          </article>
+          <article class="resource-item">
+            <h3>硬件类型概览</h3>
+            <p>开发板负责运行程序，传感器负责输入，执行器负责输出，电源负责稳定供电，结构件负责承载。</p>
+            <div class="tag-list"><span class="tag">开发板</span><span class="tag">传感器</span><span class="tag">执行器</span></div>
+          </article>
+          <article class="resource-item">
+            <h3>仿真工具方向</h3>
+            <p>可以从流程图、伪代码、网页模拟器和机器人仿真软件开始，先验证逻辑，再连接真实硬件。</p>
+            <div class="tag-list"><span class="tag">伪代码</span><span class="tag">网页模拟</span><span class="tag">机器人仿真</span></div>
+          </article>
+          <article class="resource-item">
+            <h3>下一步学习路线</h3>
+            <p>完成通用入门后，可以选择 Arduino/ESP32 路线学习底层控制，或选择树莓派路线学习视觉和 AI 应用。</p>
+            <div class="tag-list"><span class="tag">Arduino</span><span class="tag">ESP32</span><span class="tag">树莓派</span></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>RoboForge Lab | 资源页</p>
+    </footer>
+    <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部">顶部</button>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
