@@ -364,6 +364,31 @@ foreach ($page in $pages) {
       $failures.Add("$page does not link to $target")
     }
   }
+
+  foreach ($imageTag in (Get-HtmlOpeningTags -Html $referenceHtml -TagName "img")) {
+    $attributes = Get-HtmlAttributes -Tag $imageTag
+
+    if (-not $attributes.ContainsKey("src") -or [string]::IsNullOrWhiteSpace($attributes["src"])) {
+      $failures.Add("$page image missing src")
+      continue
+    }
+
+    if (-not $attributes.ContainsKey("alt") -or [string]::IsNullOrWhiteSpace($attributes["alt"])) {
+      $failures.Add("$page image missing alt text")
+    }
+
+    $imageSource = $attributes["src"]
+    if ($imageSource -match "^(https?:)?//" -or $imageSource -match "^data:") {
+      $failures.Add("$page image uses external source: $imageSource")
+      continue
+    }
+
+    $normalizedImageSource = $imageSource -replace "/", [System.IO.Path]::DirectorySeparatorChar
+    $imagePath = Join-Path $root $normalizedImageSource
+    if (-not (Test-Path -LiteralPath $imagePath -PathType Leaf)) {
+      $failures.Add("$page image source does not exist: $imageSource")
+    }
+  }
 }
 
 foreach ($pageDefinition in $pageDefinitions) {
