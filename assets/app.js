@@ -1,4 +1,6 @@
 (() => {
+  document.documentElement.classList.add("js");
+
   const currentPage = window.location.pathname.split("/").pop() || "index.html";
 
   document.querySelectorAll("[data-nav]").forEach((link) => {
@@ -21,10 +23,17 @@
   const filterButtons = document.querySelectorAll("[data-filter]");
   const courseCards = document.querySelectorAll("[data-course-group]");
   filterButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.classList.contains("active")));
+  });
+
+  filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
       const filter = button.dataset.filter;
-      filterButtons.forEach((item) => item.classList.remove("active"));
-      button.classList.add("active");
+      filterButtons.forEach((item) => {
+        const isSelected = item === button;
+        item.classList.toggle("active", isSelected);
+        item.setAttribute("aria-pressed", String(isSelected));
+      });
 
       courseCards.forEach((card) => {
         const shouldShow = filter === "all" || card.dataset.courseGroup === filter;

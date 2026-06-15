@@ -374,9 +374,12 @@ svg {
 }
 
 .project-details {
-  display: none;
   margin-top: 14px;
   color: var(--muted);
+}
+
+.js .project-details {
+  display: none;
 }
 
 .project-card.expanded .project-details {
@@ -417,12 +420,15 @@ svg {
   }
 
   .nav-links {
-    display: none;
     width: 100%;
     justify-content: flex-start;
   }
 
-  .nav-links.open {
+  .js .nav-links {
+    display: none;
+  }
+
+  .js .nav-links.open {
     display: flex;
   }
 
