@@ -18,10 +18,9 @@ function Get-HtmlForReferenceChecks {
     [string]$Html
   )
 
-  $options = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor [System.Text.RegularExpressions.RegexOptions]::Singleline
-  $htmlWithoutComments = [Regex]::Replace($Html, '<!--.*?-->', '', $options)
-  $htmlWithoutScriptContent = [Regex]::Replace($htmlWithoutComments, '(<script\b[^>]*>).*?</script\s*>', '$1</script>', $options)
-  return [Regex]::Replace($htmlWithoutScriptContent, '(<style\b[^>]*>).*?</style\s*>', '$1</style>', $options)
+  $htmlWithoutScriptContent = Remove-HtmlElementBodies -Html $Html -TagName "script"
+  $htmlWithoutStyleContent = Remove-HtmlElementBodies -Html $htmlWithoutScriptContent -TagName "style"
+  return Remove-HtmlComments -Html $htmlWithoutStyleContent
 }
 
 function Test-HtmlNameCharacter {
@@ -32,22 +31,59 @@ function Test-HtmlNameCharacter {
   return [char]::IsLetterOrDigit($Character) -or $Character -eq "-" -or $Character -eq "_" -or $Character -eq ":"
 }
 
-function Get-HtmlOpeningTags {
+function Get-HtmlTagEnd {
   param (
     [string]$Html,
-    [string]$TagName
+    [int]$TagStart
   )
 
-  $tags = New-Object System.Collections.Generic.List[string]
   $length = $Html.Length
-  $index = 0
+  $position = $TagStart + 1
   $doubleQuote = [char]34
   $singleQuote = [char]39
+  $quote = [char]0
+
+  while ($position -lt $length) {
+    $character = $Html[$position]
+    if ($quote -ne [char]0) {
+      if ($character -eq $quote) {
+        $quote = [char]0
+      }
+    } elseif ($character -eq $doubleQuote -or $character -eq $singleQuote) {
+      $quote = $character
+    } elseif ($character -eq ">") {
+      return $position
+    }
+
+    $position++
+  }
+
+  return -1
+}
+
+function Get-HtmlOpeningTagTokens {
+  param (
+    [string]$Html
+  )
+
+  $tokens = New-Object System.Collections.Generic.List[object]
+  $length = $Html.Length
+  $index = 0
 
   while ($index -lt $length) {
     $tagStart = $Html.IndexOf("<", $index, [System.StringComparison]::Ordinal)
     if ($tagStart -lt 0) {
       break
+    }
+
+    if ($tagStart + 3 -lt $length -and $Html.Substring($tagStart, 4) -eq "<!--") {
+      $commentEnd = $Html.IndexOf("-->", $tagStart + 4, [System.StringComparison]::Ordinal)
+      if ($commentEnd -lt 0) {
+        break
+      }
+
+      $index = $commentEnd + 3
+      continue
     }
 
     $position = $tagStart + 1
@@ -56,7 +92,12 @@ function Get-HtmlOpeningTags {
     }
 
     if ($position -ge $length -or $Html[$position] -eq "/" -or $Html[$position] -eq "!" -or $Html[$position] -eq "?") {
-      $index = $tagStart + 1
+      $tagEnd = Get-HtmlTagEnd -Html $Html -TagStart $tagStart
+      if ($tagEnd -lt 0) {
+        break
+      }
+
+      $index = $tagEnd + 1
       continue
     }
 
@@ -66,41 +107,118 @@ function Get-HtmlOpeningTags {
     }
 
     if ($position -eq $nameStart) {
-      $index = $tagStart + 1
+      $tagEnd = Get-HtmlTagEnd -Html $Html -TagStart $tagStart
+      if ($tagEnd -lt 0) {
+        break
+      }
+
+      $index = $tagEnd + 1
       continue
     }
 
     $currentTagName = $Html.Substring($nameStart, $position - $nameStart)
-    $tagEnd = -1
-    $quote = [char]0
-    while ($position -lt $length) {
-      $character = $Html[$position]
-      if ($quote -ne [char]0) {
-        if ($character -eq $quote) {
-          $quote = [char]0
-        }
-      } elseif ($character -eq $doubleQuote -or $character -eq $singleQuote) {
-        $quote = $character
-      } elseif ($character -eq ">") {
-        $tagEnd = $position
-        break
-      }
-
-      $position++
-    }
-
+    $tagEnd = Get-HtmlTagEnd -Html $Html -TagStart $tagStart
     if ($tagEnd -lt 0) {
       break
     }
 
-    if ([string]::Equals($currentTagName, $TagName, [System.StringComparison]::OrdinalIgnoreCase)) {
-      $tags.Add($Html.Substring($tagStart, $tagEnd - $tagStart + 1))
+    $tokens.Add([pscustomobject]@{
+      Name = $currentTagName
+      Start = $tagStart
+      End = $tagEnd
+      Text = $Html.Substring($tagStart, $tagEnd - $tagStart + 1)
+    })
+
+    $index = $tagEnd + 1
+  }
+
+  return $tokens
+}
+
+function Get-HtmlOpeningTags {
+  param (
+    [string]$Html,
+    [string]$TagName
+  )
+
+  $tags = New-Object System.Collections.Generic.List[string]
+  foreach ($token in (Get-HtmlOpeningTagTokens -Html $Html)) {
+    if ([string]::Equals($token.Name, $TagName, [System.StringComparison]::OrdinalIgnoreCase)) {
+      $tags.Add($token.Text)
+    }
+  }
+
+  return $tags
+}
+
+function Remove-HtmlComments {
+  param (
+    [string]$Html
+  )
+
+  $builder = New-Object System.Text.StringBuilder
+  $copyStart = 0
+  $length = $Html.Length
+  $index = 0
+
+  while ($index -lt $length) {
+    $tagStart = $Html.IndexOf("<", $index, [System.StringComparison]::Ordinal)
+    if ($tagStart -lt 0) {
+      break
+    }
+
+    if ($tagStart + 3 -lt $length -and $Html.Substring($tagStart, 4) -eq "<!--") {
+      $commentEnd = $Html.IndexOf("-->", $tagStart + 4, [System.StringComparison]::Ordinal)
+      [void]$builder.Append($Html.Substring($copyStart, $tagStart - $copyStart))
+      if ($commentEnd -lt 0) {
+        $copyStart = $length
+        break
+      }
+
+      $copyStart = $commentEnd + 3
+      $index = $copyStart
+      continue
+    }
+
+    $tagEnd = Get-HtmlTagEnd -Html $Html -TagStart $tagStart
+    if ($tagEnd -lt 0) {
+      break
     }
 
     $index = $tagEnd + 1
   }
 
-  return $tags
+  [void]$builder.Append($Html.Substring($copyStart))
+  return $builder.ToString()
+}
+
+function Remove-HtmlElementBodies {
+  param (
+    [string]$Html,
+    [string]$TagName
+  )
+
+  $builder = New-Object System.Text.StringBuilder
+  $copyStart = 0
+  $closingPattern = "</\s*$([Regex]::Escape($TagName))\s*>"
+  $options = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+
+  foreach ($token in (Get-HtmlOpeningTagTokens -Html $Html)) {
+    if ($token.Start -lt $copyStart -or -not [string]::Equals($token.Name, $TagName, [System.StringComparison]::OrdinalIgnoreCase)) {
+      continue
+    }
+
+    $closingMatch = [Regex]::Match($Html, $closingPattern, $options, $token.End + 1)
+    if (-not $closingMatch.Success) {
+      continue
+    }
+
+    [void]$builder.Append($Html.Substring($copyStart, $token.End + 1 - $copyStart))
+    $copyStart = $closingMatch.Index
+  }
+
+  [void]$builder.Append($Html.Substring($copyStart))
+  return $builder.ToString()
 }
 
 function Get-HtmlAttributes {
