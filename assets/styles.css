@@ -115,6 +115,7 @@ svg {
 }
 
 .nav-links a:focus-visible,
+.brand:focus-visible,
 .button:focus-visible,
 .nav-toggle:focus-visible,
 .filter-button:focus-visible,
