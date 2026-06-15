@@ -18,9 +18,8 @@ function Get-HtmlForReferenceChecks {
     [string]$Html
   )
 
-  $htmlWithoutScriptContent = Remove-HtmlElementBodies -Html $Html -TagName "script"
-  $htmlWithoutStyleContent = Remove-HtmlElementBodies -Html $htmlWithoutScriptContent -TagName "style"
-  return Remove-HtmlComments -Html $htmlWithoutStyleContent
+  $htmlWithoutBlockContent = Remove-HtmlScriptAndStyleBodies -Html $Html
+  return Remove-HtmlComments -Html $htmlWithoutBlockContent
 }
 
 function Test-HtmlNameCharacter {
@@ -192,22 +191,26 @@ function Remove-HtmlComments {
   return $builder.ToString()
 }
 
-function Remove-HtmlElementBodies {
+function Remove-HtmlScriptAndStyleBodies {
   param (
-    [string]$Html,
-    [string]$TagName
+    [string]$Html
   )
 
   $builder = New-Object System.Text.StringBuilder
   $copyStart = 0
-  $closingPattern = "</\s*$([Regex]::Escape($TagName))\s*>"
   $options = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
 
   foreach ($token in (Get-HtmlOpeningTagTokens -Html $Html)) {
-    if ($token.Start -lt $copyStart -or -not [string]::Equals($token.Name, $TagName, [System.StringComparison]::OrdinalIgnoreCase)) {
+    if ($token.Start -lt $copyStart) {
       continue
     }
 
+    if (-not [string]::Equals($token.Name, "script", [System.StringComparison]::OrdinalIgnoreCase) -and
+        -not [string]::Equals($token.Name, "style", [System.StringComparison]::OrdinalIgnoreCase)) {
+      continue
+    }
+
+    $closingPattern = "</\s*$([Regex]::Escape($token.Name))\s*>"
     $closingMatch = [Regex]::Match($Html, $closingPattern, $options, $token.End + 1)
     if (-not $closingMatch.Success) {
       continue
