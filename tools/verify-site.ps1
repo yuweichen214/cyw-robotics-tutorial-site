@@ -24,6 +24,167 @@ function Get-HtmlForReferenceChecks {
   return [Regex]::Replace($htmlWithoutScriptContent, '(<style\b[^>]*>).*?</style\s*>', '$1</style>', $options)
 }
 
+function Test-HtmlNameCharacter {
+  param (
+    [char]$Character
+  )
+
+  return [char]::IsLetterOrDigit($Character) -or $Character -eq "-" -or $Character -eq "_" -or $Character -eq ":"
+}
+
+function Get-HtmlOpeningTags {
+  param (
+    [string]$Html,
+    [string]$TagName
+  )
+
+  $tags = New-Object System.Collections.Generic.List[string]
+  $length = $Html.Length
+  $index = 0
+  $doubleQuote = [char]34
+  $singleQuote = [char]39
+
+  while ($index -lt $length) {
+    $tagStart = $Html.IndexOf("<", $index, [System.StringComparison]::Ordinal)
+    if ($tagStart -lt 0) {
+      break
+    }
+
+    $position = $tagStart + 1
+    while ($position -lt $length -and [char]::IsWhiteSpace($Html[$position])) {
+      $position++
+    }
+
+    if ($position -ge $length -or $Html[$position] -eq "/" -or $Html[$position] -eq "!" -or $Html[$position] -eq "?") {
+      $index = $tagStart + 1
+      continue
+    }
+
+    $nameStart = $position
+    while ($position -lt $length -and (Test-HtmlNameCharacter -Character $Html[$position])) {
+      $position++
+    }
+
+    if ($position -eq $nameStart) {
+      $index = $tagStart + 1
+      continue
+    }
+
+    $currentTagName = $Html.Substring($nameStart, $position - $nameStart)
+    if (-not [string]::Equals($currentTagName, $TagName, [System.StringComparison]::OrdinalIgnoreCase)) {
+      $index = $tagStart + 1
+      continue
+    }
+
+    $quote = [char]0
+    while ($position -lt $length) {
+      $character = $Html[$position]
+      if ($quote -ne [char]0) {
+        if ($character -eq $quote) {
+          $quote = [char]0
+        }
+      } elseif ($character -eq $doubleQuote -or $character -eq $singleQuote) {
+        $quote = $character
+      } elseif ($character -eq ">") {
+        $tags.Add($Html.Substring($tagStart, $position - $tagStart + 1))
+        break
+      }
+
+      $position++
+    }
+
+    if ($position -ge $length) {
+      break
+    }
+
+    $index = $position + 1
+  }
+
+  return $tags
+}
+
+function Get-HtmlAttributes {
+  param (
+    [string]$Tag
+  )
+
+  $attributes = New-Object 'System.Collections.Generic.Dictionary[string,string]' -ArgumentList ([System.StringComparer]::OrdinalIgnoreCase)
+  $length = $Tag.Length
+  $index = $Tag.IndexOf("<", [System.StringComparison]::Ordinal)
+  if ($index -lt 0) {
+    return $attributes
+  }
+
+  $index++
+  while ($index -lt $length -and [char]::IsWhiteSpace($Tag[$index])) {
+    $index++
+  }
+
+  while ($index -lt $length -and (Test-HtmlNameCharacter -Character $Tag[$index])) {
+    $index++
+  }
+
+  while ($index -lt $length) {
+    while ($index -lt $length -and ([char]::IsWhiteSpace($Tag[$index]) -or $Tag[$index] -eq "/")) {
+      $index++
+    }
+
+    if ($index -ge $length -or $Tag[$index] -eq ">") {
+      break
+    }
+
+    $nameStart = $index
+    while ($index -lt $length -and -not [char]::IsWhiteSpace($Tag[$index]) -and $Tag[$index] -ne "=" -and $Tag[$index] -ne "/" -and $Tag[$index] -ne ">") {
+      $index++
+    }
+
+    if ($index -eq $nameStart) {
+      $index++
+      continue
+    }
+
+    $attributeName = $Tag.Substring($nameStart, $index - $nameStart)
+    while ($index -lt $length -and [char]::IsWhiteSpace($Tag[$index])) {
+      $index++
+    }
+
+    $attributeValue = ""
+    if ($index -lt $length -and $Tag[$index] -eq "=") {
+      $index++
+      while ($index -lt $length -and [char]::IsWhiteSpace($Tag[$index])) {
+        $index++
+      }
+
+      if ($index -lt $length -and ($Tag[$index] -eq [char]34 -or $Tag[$index] -eq [char]39)) {
+        $quote = $Tag[$index]
+        $index++
+        $valueStart = $index
+        while ($index -lt $length -and $Tag[$index] -ne $quote) {
+          $index++
+        }
+
+        $attributeValue = $Tag.Substring($valueStart, $index - $valueStart)
+        if ($index -lt $length) {
+          $index++
+        }
+      } else {
+        $valueStart = $index
+        while ($index -lt $length -and -not [char]::IsWhiteSpace($Tag[$index]) -and $Tag[$index] -ne "/" -and $Tag[$index] -ne ">") {
+          $index++
+        }
+
+        $attributeValue = $Tag.Substring($valueStart, $index - $valueStart)
+      }
+    }
+
+    if (-not $attributes.ContainsKey($attributeName)) {
+      $attributes.Add($attributeName, $attributeValue)
+    }
+  }
+
+  return $attributes
+}
+
 function Test-HtmlAttributeReference {
   param (
     [string]$Html,
@@ -32,15 +193,14 @@ function Test-HtmlAttributeReference {
     [string]$AttributeValue
   )
 
-  $escapedTagName = [Regex]::Escape($TagName)
-  $escapedAttributeName = [Regex]::Escape($AttributeName)
-  $escapedAttributeValue = [Regex]::Escape($AttributeValue)
-  $doubleQuote = [char]34
-  $singleQuote = [char]39
-  $attributeValuePattern = "${doubleQuote}${escapedAttributeValue}${doubleQuote}|${singleQuote}${escapedAttributeValue}${singleQuote}|${escapedAttributeValue}(?=[\s>/])"
-  $pattern = "<\s*$escapedTagName\b(?=[^>]*\s$escapedAttributeName\s*=\s*(?:$attributeValuePattern))[^>]*>"
+  foreach ($tag in (Get-HtmlOpeningTags -Html $Html -TagName $TagName)) {
+    $attributes = Get-HtmlAttributes -Tag $tag
+    if ($attributes.ContainsKey($AttributeName) -and [string]::Equals($attributes[$AttributeName], $AttributeValue, [System.StringComparison]::Ordinal)) {
+      return $true
+    }
+  }
 
-  return [Regex]::IsMatch($Html, $pattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+  return $false
 }
 
 foreach ($file in $requiredFiles) {
