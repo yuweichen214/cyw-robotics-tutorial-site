@@ -201,8 +201,8 @@ function Remove-HtmlScriptAndStyleBodies {
   $copyStart = 0
   $options = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
   $closingRegexes = @{
-    "script" = [regex]::new("</\s*script\s*>", $options)
-    "style" = [regex]::new("</\s*style\s*>", $options)
+    "script" = [regex]::new("</script\s*>", $options)
+    "style" = [regex]::new("</style\s*>", $options)
   }
 
   foreach ($token in (Get-HtmlOpeningTagTokens -Html $Html)) {
