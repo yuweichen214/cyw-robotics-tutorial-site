@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>课程章节 | RoboForge Lab</title>
+    <meta name="description" content="机器人硬件开发零基础课程章节，覆盖基础概念、编程、传感器、运动控制和调试方法。">
+    <link rel="stylesheet" href="assets/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav" aria-label="主导航">
+        <a class="brand" href="index.html" aria-label="RoboForge Lab 首页">
+          <span class="brand-mark">RF</span>
+          <span>RoboForge Lab</span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="打开导航菜单">菜单</button>
+        <div class="nav-links" data-nav-links>
+          <a data-nav href="index.html">首页</a>
+          <a data-nav href="learning-path.html">学习路径</a>
+          <a data-nav href="courses.html">课程</a>
+          <a data-nav href="projects.html">项目</a>
+          <a data-nav href="resources.html">资源</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-hero">
+        <div class="section">
+          <span class="eyebrow">Course Catalog</span>
+          <h1>课程章节</h1>
+          <p class="lead">每一章都先讲问题，再讲做法，最后给一个能练习的机器人场景。</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="filters" aria-label="课程分组筛选">
+          <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button class="filter-button" type="button" data-filter="concept" aria-pressed="false">基础概念</button>
+          <button class="filter-button" type="button" data-filter="programming" aria-pressed="false">编程入门</button>
+          <button class="filter-button" type="button" data-filter="hardware" aria-pressed="false">硬件认知</button>
+          <button class="filter-button" type="button" data-filter="control" aria-pressed="false">控制与调试</button>
+        </div>
+
+        <div class="grid">
+          <article class="course-card" data-course-group="concept">
+            <h3>机器人是什么</h3>
+            <p>用输入、处理、输出和反馈理解机器人系统。</p>
+            <div class="tag-list"><span class="tag">基础概念</span><span class="tag">20 分钟</span></div>
+          </article>
+          <article class="course-card" data-course-group="concept">
+            <h3>机器人系统由哪些部分组成</h3>
+            <p>拆解控制器、传感器、执行器、电源和结构件的职责。</p>
+            <div class="tag-list"><span class="tag">系统认知</span><span class="tag">25 分钟</span></div>
+          </article>
+          <article class="course-card" data-course-group="programming">
+            <h3>程序如何控制硬件</h3>
+            <p>理解代码、信号和动作之间的关系，不先绑定具体开发板。</p>
+            <div class="tag-list"><span class="tag">编程入门</span><span class="tag">30 分钟</span></div>
+          </article>
+          <article class="course-card" data-course-group="programming">
+            <h3>条件、循环和函数</h3>
+            <p>把机器人行为拆成可以重复执行和独立调试的小逻辑。</p>
+            <div class="tag-list"><span class="tag">控制流程</span><span class="tag">35 分钟</span></div>
+          </article>
+          <article class="course-card" data-course-group="hardware">
+            <h3>电源、信号和输入输出</h3>
+            <p>理解为什么硬件需要稳定供电，以及信号如何表达状态。</p>
+            <div class="tag-list"><span class="tag">电子基础</span><span class="tag">30 分钟</span></div>
+          </article>
+          <article class="course-card" data-course-group="hardware">
+            <h3>传感器如何读取世界</h3>
+            <p>从距离、光线和温度例子理解传感器读数和阈值判断。</p>
+            <div class="tag-list"><span class="tag">传感器</span><span class="tag">35 分钟</span></div>
+          </article>
+          <article class="course-card" data-course-group="control">
+            <h3>电机、舵机和动作序列</h3>
+            <p>理解执行器如何把控制指令转成运动。</p>
+            <div class="tag-list"><span class="tag">运动控制</span><span class="tag">40 分钟</span></div>
+          </article>
+          <article class="course-card" data-course-group="control">
+            <h3>调试方法</h3>
+            <p>用观察、日志、假设和验证定位机器人项目中的问题。</p>
+            <div class="tag-list"><span class="tag">调试方法</span><span class="tag">30 分钟</span></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>RoboForge Lab | 课程章节</p>
+    </footer>
+    <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部">顶部</button>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
