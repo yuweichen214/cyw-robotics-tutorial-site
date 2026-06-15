@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>项目实战 | RoboForge Lab</title>
+    <meta name="description" content="机器人硬件开发零基础项目实战，包含避障小车、巡线机器人、机械臂动作序列和环境监测机器人。">
+    <link rel="stylesheet" href="assets/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav" aria-label="主导航">
+        <a class="brand" href="index.html" aria-label="RoboForge Lab 首页">
+          <span class="brand-mark">RF</span>
+          <span>RoboForge Lab</span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="打开导航菜单">菜单</button>
+        <div class="nav-links" data-nav-links>
+          <a data-nav href="index.html">首页</a>
+          <a data-nav href="learning-path.html">学习路径</a>
+          <a data-nav href="courses.html">课程</a>
+          <a data-nav href="projects.html">项目</a>
+          <a data-nav href="resources.html">资源</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-hero">
+        <div class="section">
+          <span class="eyebrow">Project Lab</span>
+          <h1>项目实战</h1>
+          <p class="lead">每个项目都先用模拟逻辑练习，再给出可选硬件延伸方向，避免一开始被接线和型号卡住。</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>入门项目目录</h2>
+        <div class="grid two">
+          <article class="project-card">
+            <h3>避障小车逻辑模拟</h3>
+            <p>目标：根据前方距离决定前进、停止或转向。</p>
+            <div class="tag-list">
+              <span class="tag">难度：入门</span>
+              <span class="tag">45 分钟</span>
+              <span class="tag">条件判断</span>
+            </div>
+            <button class="project-toggle" type="button" data-project-toggle aria-expanded="false" aria-controls="project-details-obstacle">查看步骤</button>
+            <div class="project-details" id="project-details-obstacle">
+              <p>步骤：定义距离阈值；读取模拟距离；判断是否危险；输出前进、停止或转向动作。硬件延伸：超声波传感器、电机驱动、小车底盘。</p>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <h3>巡线机器人算法</h3>
+            <p>目标：根据左右传感器状态修正运动方向。</p>
+            <div class="tag-list">
+              <span class="tag">难度：入门</span>
+              <span class="tag">50 分钟</span>
+              <span class="tag">状态判断</span>
+            </div>
+            <button class="project-toggle" type="button" data-project-toggle aria-expanded="false" aria-controls="project-details-line">查看步骤</button>
+            <div class="project-details" id="project-details-line">
+              <p>步骤：定义黑线检测状态；判断偏左、偏右或居中；输出转向策略。硬件延伸：红外巡线传感器、双电机底盘。</p>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <h3>机械臂动作序列</h3>
+            <p>目标：把抓取动作拆成可执行、可调试的序列。</p>
+            <div class="tag-list">
+              <span class="tag">难度：基础</span>
+              <span class="tag">60 分钟</span>
+              <span class="tag">函数拆分</span>
+            </div>
+            <button class="project-toggle" type="button" data-project-toggle aria-expanded="false" aria-controls="project-details-arm">查看步骤</button>
+            <div class="project-details" id="project-details-arm">
+              <p>步骤：定义初始位、接近、抓取、抬起和释放动作；逐步验证每个动作。硬件延伸：舵机、机械臂套件、外部电源。</p>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <h3>环境监测机器人</h3>
+            <p>目标：读取环境数据并根据阈值输出提示或动作。</p>
+            <div class="tag-list">
+              <span class="tag">难度：基础</span>
+              <span class="tag">55 分钟</span>
+              <span class="tag">传感器</span>
+            </div>
+            <button class="project-toggle" type="button" data-project-toggle aria-expanded="false" aria-controls="project-details-environment">查看步骤</button>
+            <div class="project-details" id="project-details-environment">
+              <p>步骤：读取模拟温度或光照；设置安全范围；判断是否报警；记录状态变化。硬件延伸：温湿度传感器、光照传感器、蜂鸣器或屏幕。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>RoboForge Lab | 项目实战</p>
+    </footer>
+    <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部">顶部</button>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
