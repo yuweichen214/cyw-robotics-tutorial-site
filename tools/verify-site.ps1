@@ -217,7 +217,9 @@ function Remove-HtmlScriptAndStyleBodies {
     $closingRegex = $closingRegexes[$token.Name.ToLowerInvariant()]
     $closingMatch = $closingRegex.Match($Html, $token.End + 1)
     if (-not $closingMatch.Success) {
-      continue
+      [void]$builder.Append($Html.Substring($copyStart, $token.End + 1 - $copyStart))
+      $copyStart = $Html.Length
+      break
     }
 
     if ($closingMatch.Index -lt $token.End + 1) {
