@@ -71,11 +71,7 @@ function Get-HtmlOpeningTags {
     }
 
     $currentTagName = $Html.Substring($nameStart, $position - $nameStart)
-    if (-not [string]::Equals($currentTagName, $TagName, [System.StringComparison]::OrdinalIgnoreCase)) {
-      $index = $tagStart + 1
-      continue
-    }
-
+    $tagEnd = -1
     $quote = [char]0
     while ($position -lt $length) {
       $character = $Html[$position]
@@ -86,18 +82,22 @@ function Get-HtmlOpeningTags {
       } elseif ($character -eq $doubleQuote -or $character -eq $singleQuote) {
         $quote = $character
       } elseif ($character -eq ">") {
-        $tags.Add($Html.Substring($tagStart, $position - $tagStart + 1))
+        $tagEnd = $position
         break
       }
 
       $position++
     }
 
-    if ($position -ge $length) {
+    if ($tagEnd -lt 0) {
       break
     }
 
-    $index = $position + 1
+    if ([string]::Equals($currentTagName, $TagName, [System.StringComparison]::OrdinalIgnoreCase)) {
+      $tags.Add($Html.Substring($tagStart, $tagEnd - $tagStart + 1))
+    }
+
+    $index = $tagEnd + 1
   }
 
   return $tags
